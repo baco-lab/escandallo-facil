@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de escandallo gratis (sin email)</title>
+<meta name="description" content="Calcula el coste por ración, el food cost y el precio de venta de un plato con mermas e IVA de hostelería. Gratis, sin registrarte y sin dar tu email.">
+<style>
+  :root { --verde:#1f6f50; --verde2:#e3f1ea; --texto:#1d1d1b; --suave:#6b6b66; --borde:#d9d6cc; --fondo:#fffdf7; --rojo:#b3261e; --rojo2:#fbe4e2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--texto); background:var(--fondo); line-height:1.5; }
+  main { max-width:980px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; color:var(--verde); }
+  .sub { color:var(--suave); margin:0 0 20px; }
+  .caja { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .fila-datos { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  label { display:block; font-size:.85rem; color:var(--suave); margin-bottom:2px; }
+  input, select { width:100%; padding:8px; border:1px solid var(--borde); border-radius:6px; font:inherit; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:.8rem; color:var(--suave); font-weight:600; padding:4px; }
+  td { padding:4px; vertical-align:top; }
+  td.coste { text-align:right; white-space:nowrap; padding-top:12px; font-variant-numeric:tabular-nums; }
+  button { font:inherit; border-radius:6px; cursor:pointer; }
+  .btn { background:var(--verde); color:#fff; border:0; padding:9px 14px; }
+  .btn2 { background:#fff; color:var(--verde); border:1px solid var(--verde); padding:8px 12px; }
+  .quitar { background:none; border:0; color:var(--suave); font-size:1.2rem; padding:6px; }
+  .resultados { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .dato { background:var(--verde2); border-radius:8px; padding:12px; }
+  .dato.mal { background:var(--rojo2); }
+  .dato b { display:block; font-size:1.4rem; font-variant-numeric:tabular-nums; }
+  .dato span { font-size:.85rem; color:var(--suave); }
+  .error { color:var(--rojo); font-weight:600; }
+  .nota { font-size:.85rem; color:var(--suave); }
+  @media (max-width:700px) {
+    thead { display:none; }
+    tr.linea { display:grid; grid-template-columns:1fr 1fr; gap:6px; border-bottom:1px solid var(--borde); padding:8px 0; }
+    tr.linea td:first-child { grid-column:1 / -1; }
+    tr.linea td::before { content:attr(data-et); display:block; font-size:.75rem; color:var(--suave); }
+    td.coste { text-align:left; padding-top:4px; }
+  }
+  @media print { button, .nota-imprimir { display:none; } }
+</style>
+</head>
+<body>
+<header class="sitio-nav" style="border-bottom:1px solid var(--borde);background:#fff"><nav style="max-width:980px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem"><a style="color:var(--verde);text-decoration:none;font-weight:700;margin-right:auto" href="index.html">Escandallo fácil</a><a style="color:var(--verde);text-decoration:none" href="articulos/que-es-un-escandallo.html">Qué es un escandallo</a><a style="color:var(--verde);text-decoration:none" href="articulos/como-calcular-la-merma.html">Merma</a><a style="color:var(--verde);text-decoration:none" href="articulos/iva-en-la-carta.html">IVA en la carta</a><a style="color:var(--verde);text-decoration:none" href="plantilla.html">Plantilla</a></nav></header>
+<main>
+  <h1>Calculadora de escandallo</h1>
+  <p class="sub">Coste por ración, food cost y precio de venta de un plato, con mermas e IVA de hostelería. Gratis, sin registro y sin pedirte el email: todo se calcula en tu navegador y no se envía a ningún sitio.</p>
+
+  <section class="caja">
+    <div class="fila-datos">
+      <div><label for="plato">Plato</label><input id="plato" value="Merluza a la plancha"></div>
+      <div><label for="raciones">Raciones que salen</label><input id="raciones" type="number" min="1" step="1" value="1"></div>
+      <div><label for="pvp">Precio de venta actual con IVA (€) (opcional)</label><input id="pvp" type="number" min="0" step="0.01" value="16"></div>
+      <div><label for="iva">IVA de venta</label><select id="iva"><option value="0.10" selected>10 % (restauración)</option><option value="0.21">21 %</option><option value="0.04">4 %</option><option value="0">0 % / sin IVA</option></select></div>
+      <div><label for="objetivo">Food cost objetivo (%)</label><input id="objetivo" type="number" min="1" max="99" step="1" value="30"></div>
+    </div>
+  </section>
+
+  <section class="caja">
+    <table>
+      <thead><tr><th>Ingrediente</th><th>Cantidad en el plato</th><th>Unidad</th><th>Precio de compra sin IVA (€)</th><th>por</th><th>Merma %</th><th style="text-align:right">Coste</th><th></th></tr></thead>
+      <tbody id="lineas"></tbody>
+    </table>
+    <p><button class="btn2" id="anadir">+ Añadir ingrediente</button></p>
+    <p class="nota">Merma: lo que se pierde al limpiar o cocinar (espinas, piel, hojas). Si compras merluza entera y aprovechas el 55 %, la merma es 45 %.</p>
+  </section>
+
+  <section class="caja" aria-live="polite">
+    <h2 style="margin-top:0;font-size:1.1rem">Resultado</h2>
+    <div id="error" class="error"></div>
+    <div class="resultados" id="res"></div>
+  </section>
+
+  <section class="caja">
+    <h2 style="margin-top:0;font-size:1.1rem">¿Tienes más de un plato?</h2>
+    <p>Esta calculadora hace un plato cada vez. La <strong>plantilla de escandallos para Excel y Google Sheets</strong> guarda todos tus ingredientes en una sola lista: cuando un proveedor sube un precio, lo cambias una vez y se recalcula toda la carta, con subrecetas (salsas, masas) y avisos de los platos que superan tu food cost.</p>
+    <p><a href="plantilla.html" id="enlace-plantilla" class="btn" style="text-decoration:none;display:inline-block">Ver la plantilla completa</a></p>
+    <p class="nota">Esta herramienta no gestiona alérgenos ni sustituye a tu gestor. Los cálculos son orientativos.</p>
+  </section>
+  <p class="nota nota-imprimir"><button class="btn2" onclick="window.print()">Imprimir este escandallo</button></p>
+</main>
+
+<script>
+/* Copia de calc.js (la prueba test.js usa calc.js; si cambias uno, cambia el otro) */
+// Lógica de la calculadora de escandallo (sin dependencias). La usa index.html y la prueba test.js.
+(function (raiz) {
+  const CONV = { 'g>kg': 0.001, 'ml>L': 0.001 };
+
+  function factor(unidadReceta, unidadCompra) {
+    if (unidadReceta === unidadCompra) return 1;
+    const f = CONV[unidadReceta + '>' + unidadCompra];
+    if (f === undefined) throw new Error('Unidad incompatible: ' + unidadReceta + ' con ' + unidadCompra);
+    return f;
+  }
+
+  // linea: {nombre, cantidad, unidad, precio (sin IVA por unidad de compra), unidadCompra, merma (0-0,95)}
+  function costeLinea(l) {
+    const cantidad = Number(l.cantidad), precio = Number(l.precio), merma = Number(l.merma || 0);
+    if (!(cantidad >= 0) || !(precio >= 0)) throw new Error('Cantidad y precio deben ser números positivos');
+    if (!(merma >= 0 && merma < 0.95)) throw new Error('La merma debe estar entre 0 % y 95 %');
+    return cantidad * factor(l.unidad, l.unidadCompra) * precio / (1 - merma);
+  }
+
+  // datos: {lineas:[...], raciones, pvpConIva (opcional), iva (0,10), objetivo (0,30)}
+  function calcular(d) {
+    const raciones = Number(d.raciones);
+    if (!(raciones > 0)) throw new Error('Las raciones deben ser mayores que 0');
+    const iva = Number(d.iva), objetivo = Number(d.objetivo);
+    if (!(objetivo > 0 && objetivo < 1)) throw new Error('El food cost objetivo debe estar entre 1 % y 99 %');
+    const lineas = d.lineas.map(l => ({ ...l, coste: costeLinea(l) }));
+    const costeReceta = lineas.reduce((s, l) => s + l.coste, 0);
+    const costeRacion = costeReceta / raciones;
+    const sugeridoConIva = Math.round(costeRacion / objetivo * (1 + iva) * 100) / 100;
+    const r = { lineas, costeReceta, costeRacion, sugeridoConIva };
+    if (d.pvpConIva !== undefined && d.pvpConIva !== '' && Number(d.pvpConIva) > 0) {
+      r.pvpSinIva = Number(d.pvpConIva) / (1 + iva);
+      r.foodCost = costeRacion / r.pvpSinIva;
+      r.margen = r.pvpSinIva - costeRacion;
+      r.porEncima = r.foodCost > objetivo;
+    }
+    return r;
+  }
+
+  const api = { factor, costeLinea, calcular };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else raiz.Escandallo = api;
+})(this);
+</script>
+<script>
+const ejemplo = [
+  ['Merluza entera', 200, 'g', 12, 'kg', 45],
+  ['Aceite de oliva virgen extra', 15, 'ml', 8.5, 'L', 0],
+  ['Limón', 30, 'g', 2, 'kg', 30],
+  ['Patata', 150, 'g', 1.1, 'kg', 20],
+  ['Sal', 3, 'g', 0.6, 'kg', 0],
+];
+const eur = n => n.toLocaleString('es-ES', { style:'currency', currency:'EUR', minimumFractionDigits:2, maximumFractionDigits:2 });
+const pct = n => (n * 100).toLocaleString('es-ES', { maximumFractionDigits:1 }) + ' %';
+const tb = document.getElementById('lineas');
+
+function opciones(lista, sel) { return lista.map(u => `<option${u === sel ? ' selected' : ''}>${u}</option>`).join(''); }
+function nuevaLinea(v = ['', '', 'g', '', 'kg', 0]) {
+  const tr = document.createElement('tr');
+  tr.className = 'linea';
+  tr.innerHTML = `
+    <td data-et="Ingrediente"><input class="n" aria-label="Ingrediente"></td>
+    <td data-et="Cantidad"><input class="c" type="number" min="0" step="any" aria-label="Cantidad"></td>
+    <td data-et="Unidad"><select class="u" aria-label="Unidad">${opciones(['g','kg','ml','L','ud'], v[2])}</select></td>
+    <td data-et="Precio sin IVA (€)"><input class="p" type="number" min="0" step="any" aria-label="Precio de compra"></td>
+    <td data-et="por"><select class="uc" aria-label="Unidad de compra">${opciones(['kg','L','ud'], v[4])}</select></td>
+    <td data-et="Merma %"><input class="m" type="number" min="0" max="94" step="any" aria-label="Merma"></td>
+    <td class="coste" data-et="Coste">–</td>
+    <td><button class="quitar" title="Quitar" aria-label="Quitar ingrediente">×</button></td>`;
+  tr.querySelector('.n').value = v[0]; tr.querySelector('.c').value = v[1];
+  tr.querySelector('.p').value = v[3]; tr.querySelector('.m').value = v[5];
+  tr.querySelector('.quitar').onclick = () => { tr.remove(); recalcular(); };
+  tb.appendChild(tr);
+}
+function recalcular() {
+  const err = document.getElementById('error'), res = document.getElementById('res');
+  err.textContent = ''; res.innerHTML = '';
+  const filas = [...tb.querySelectorAll('tr')].filter(tr => tr.querySelector('.c').value !== '' && tr.querySelector('.p').value !== '');
+  try {
+    const r = Escandallo.calcular({
+      raciones: document.getElementById('raciones').value,
+      pvpConIva: document.getElementById('pvp').value,
+      iva: Number(document.getElementById('iva').value),
+      objetivo: Number(document.getElementById('objetivo').value) / 100,
+      lineas: filas.map(tr => ({ nombre: tr.querySelector('.n').value, cantidad: tr.querySelector('.c').value,
+        unidad: tr.querySelector('.u').value, precio: tr.querySelector('.p').value,
+        unidadCompra: tr.querySelector('.uc').value, merma: Number(tr.querySelector('.m').value || 0) / 100 })),
+    });
+    tb.querySelectorAll('td.coste').forEach(td => td.textContent = '–');
+    filas.forEach((tr, i) => tr.querySelector('td.coste').textContent = eur(r.lineas[i].coste));
+    const d = [[eur(r.costeRacion), 'Coste por ración', false], [eur(r.sugeridoConIva), 'Precio sugerido con IVA para tu objetivo', false]];
+    if (r.foodCost !== undefined) {
+      d.push([pct(r.foodCost), r.porEncima ? 'Food cost: por encima de tu objetivo' : 'Food cost: dentro de tu objetivo', r.porEncima]);
+      d.push([eur(r.margen), 'Margen bruto por ración (sin IVA)', false]);
+    }
+    res.innerHTML = d.map(([v, t, mal]) => `<div class="dato${mal ? ' mal' : ''}"><b>${v}</b><span>${t}</span></div>`).join('');
+  } catch (e) { err.textContent = e.message; }
+}
+ejemplo.forEach(nuevaLinea);
+document.getElementById('anadir').onclick = () => { nuevaLinea(); recalcular(); };
+document.querySelector('main').addEventListener('input', recalcular);
+document.querySelector('main').addEventListener('change', recalcular);
+recalcular();
+</script>
+</body>
+</html>

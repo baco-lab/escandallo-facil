@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantilla de escandallos para hostelería (Excel y Google Sheets)</title>
+<meta name="description" content="Plantilla de escandallos en español para España: mermas, subrecetas, IVA del 10 %, food cost y precio sugerido. Cambia un precio y se recalcula toda la carta.">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  .precio{font-size:2rem;font-weight:700;color:var(--verde)}
+  .rojo{background:#f8c9c4}.ok{background:#cdebd7}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .grid div{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:12px}
+  .btn[aria-disabled=true]{opacity:.6;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header class="sitio"><nav><a class="marca" href="index.html">Escandallo fácil</a><a href="index.html">Calculadora</a><a href="articulos/que-es-un-escandallo.html">Qué es un escandallo</a><a href="articulos/como-calcular-la-merma.html">Merma</a><a href="articulos/iva-en-la-carta.html">IVA en la carta</a><a href="plantilla.html">Plantilla</a></nav></header>
+<main class="pagina">
+<h1>Plantilla de escandallos para hostelería en España</h1>
+<p>Para Excel y Google Sheets. Calcula el coste real de cada plato con mermas e IVA del 10 %. <strong>Si cambias un precio una vez, se actualiza toda la carta.</strong></p>
+
+<h2>¿Te suena alguno de estos problemas?</h2>
+<ul>
+<li>"El proveedor ha subido los precios y no sé qué platos han dejado de darme margen."</li>
+<li>"Hago las cuentas con el precio de la merluza entera, pero tiro casi la mitad."</li>
+<li>"Unos ingredientes los tengo en gramos, otros en kilos y otros en litros, y me hago un lío."</li>
+</ul>
+
+<h2>Qué ves en la hoja «Carta»</h2>
+<table>
+<tr><th>Plato</th><th>Coste ración</th><th>PVP con IVA</th><th>Food cost</th><th>PVP sugerido</th><th>Estado</th></tr>
+<tr><td>Hamburguesa con patatas</td><td class="n">3,10 €</td><td class="n">12,50 €</td><td class="n">27,3 %</td><td class="n">11,38 €</td><td class="ok">OK</td></tr>
+<tr><td>Merluza a la plancha</td><td class="n">4,78 €</td><td class="n">16,00 €</td><td class="n rojo">32,9 %</td><td class="n">17,54 €</td><td class="rojo">Por encima del objetivo</td></tr>
+<tr><td>Pizza margarita</td><td class="n">1,88 €</td><td class="n">10,00 €</td><td class="n">20,7 %</td><td class="n">6,89 €</td><td class="ok">OK</td></tr>
+</table>
+<p class="nota">Datos de la versión de ejemplo, con precios ilustrativos.</p>
+
+<h2>Qué incluye</h2>
+<div class="grid">
+<div><strong>Una sola lista de precios</strong><br>Todos tus ingredientes con su merma. El coste real por kilo aprovechable se calcula solo.</div>
+<div><strong>Subrecetas</strong><br>Salsas, masas y bases que luego usas dentro de los platos.</div>
+<div><strong>Unidades mezcladas</strong><br>Recetas en g, kg, ml, L o unidades. La plantilla hace la conversión.</div>
+<div><strong>Food cost y precio sugerido</strong><br>Con el IVA de venta y tu objetivo, que puedes ajustar.</div>
+<div><strong>Avisos</strong><br>Se marcan en rojo los platos por encima del objetivo, los ingredientes mal escritos y las unidades incompatibles. En naranja, las subidas de más del 5 %.</div>
+<div><strong>Dos versiones</strong><br>Una con 5 platos de ejemplo y otra vacía para empezar. Sin macros. También funciona en LibreOffice.</div>
+</div>
+
+<h2>Lo que no hace (para que no haya sorpresas)</h2>
+<ul>
+<li>No gestiona alérgenos ni inventario, y no lee facturas.</li>
+<li>No sustituye a tu gestor: confirma con él tu tipo de IVA.</li>
+</ul>
+
+<div class="cta">
+<p class="precio">19 €</p>
+<p>Pago único. Descarga inmediata.</p>
+<p><a class="btn" href="#" aria-disabled="true" onclick="return false">Próximamente</a></p>
+<p class="nota">Antes de comprar, prueba gratis la <a href="index.html">calculadora de un plato</a>.</p>
+</div>
+</main>
+<footer>Contenido orientativo. No sustituye el consejo de tu gestor. No incluye información de alérgenos.</footer>
+</body>
+</html>
